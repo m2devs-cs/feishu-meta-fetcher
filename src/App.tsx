@@ -103,13 +103,9 @@ export default function App() {
         setStatus('error');
         return;
       }
-      const resp = await fetch(longUrl);
-      const html = await resp.text();
-      if (!resp.ok || !html) {
-        throw new Error('fetch error');
-      }
-      const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-      const title = m ? m[1].trim() : '';
+      const resp = await fetch(`/api/fetch-title?url=${encodeURIComponent(longUrl)}`);
+      const data = await resp.json();
+      const title = data && typeof data.title === 'string' ? data.title.trim() : '';
       if (!title) {
         throw new Error('no title');
       }
@@ -160,13 +156,9 @@ export default function App() {
         index += 1;
         setBulkProgress(`正在處理第 ${index} / 共 ${total} 行...`);
         try {
-          const resp = await fetch(item.longUrl);
-          const html = await resp.text();
-          if (!resp.ok || !html) {
-            throw new Error('fetch error');
-          }
-          const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-          const title = m ? m[1].trim() : '';
+          const resp = await fetch(`/api/fetch-title?url=${encodeURIComponent(item.longUrl)}`);
+          const data = await resp.json();
+          const title = data && typeof data.title === 'string' ? data.title.trim() : '';
           if (!title) {
             throw new Error('no title');
           }
